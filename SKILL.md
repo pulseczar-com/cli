@@ -58,6 +58,8 @@ Add `--json` when you parse the output: it prints the API body unchanged. Piped 
 
 `<monitor>` is an id, a name, or the start of a name. `pulseczar <command> --help` shows every flag.
 
+`--status` cannot be used with `--json`; filter the JSON with jq, such as `pulseczar monitors list --json | jq '.monitors[] | select(.status == "down")'`.
+
 ## 6. Rules
 
 - Never print, log or store the token. Run `pulseczar auth token` only when the user asks for a CI secret.
