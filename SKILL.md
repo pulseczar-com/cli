@@ -9,7 +9,7 @@ description: Use when the user wants to check or manage their PulseCzar monitors
 
 ## 1. Check first
 
-Run `pulseczar --version`. If it prints a version, skip to step 3.
+Run `pulseczar --version`. If it prints a version, run `pulseczar auth status`: exit code 0 means already signed in, so skip to step 5; exit code 4 means go to step 3.
 
 ## 2. Install
 
@@ -18,13 +18,13 @@ Pick one:
 - macOS or Linux with Homebrew: `brew install pulseczar-com/tap/pulseczar`
 - macOS or Linux without Homebrew: `curl -fsSL https://pulseczar.com/install.sh | sh`. It installs to `~/.local/bin`; add that folder to `PATH` if the script says so.
 - Go 1.24 or newer: `go install github.com/pulseczar-com/cli/cmd/pulseczar@latest`
-- Windows: download the zip for the system from [GitHub Releases](https://github.com/pulseczar-com/cli/releases) and put `pulseczar.exe` on `PATH`.
+- Any system, including Windows: download the archive for the system from [GitHub Releases](https://github.com/pulseczar-com/cli/releases) and put `pulseczar` (`pulseczar.exe` on Windows) on `PATH`. Windows gets a zip.
 
 After a manual download on macOS, run `xattr -d com.apple.quarantine pulseczar` if macOS blocks the program.
 
 ## 3. Sign in
 
-Run `pulseczar auth login`. When input is not a terminal, it prints an address and a code, then waits.
+Run `pulseczar auth login` in the background, or in some other way that lets you read its stderr while it runs, and leave it running. When input is not a terminal, it prints an address and a code to stderr, then waits up to 10 minutes.
 
 Stop and give the address and the code to the user. Ask them to open the address, sign in, type the code and approve. Never try to approve it yourself. Tell them which access to choose:
 
