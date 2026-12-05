@@ -1,5 +1,7 @@
 # PulseCzar CLI
 
+[![CI](https://github.com/pulseczar-com/cli/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pulseczar-com/cli/actions/workflows/ci.yml?query=branch%3Amain)
+
 `pulseczar` is a command-line tool for your [PulseCzar](https://pulseczar.com) monitors and incidents: one binary, nothing else to install.
 
 ## Quick start
