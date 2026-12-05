@@ -1,6 +1,8 @@
 module github.com/pulseczar-com/cli
 
-go 1.24
+go 1.26
+
+toolchain go1.27.4
 
 require (
 	github.com/cli/browser v1.3.0

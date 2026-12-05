@@ -17,7 +17,7 @@ Pick one:
 
 - macOS or Linux with Homebrew: `brew install pulseczar-com/tap/pulseczar`
 - macOS or Linux without Homebrew: `curl -fsSL https://pulseczar.com/install.sh | sh`. It installs to `~/.local/bin`; add that folder to `PATH` if the script says so.
-- Go 1.24 or newer: `go install github.com/pulseczar-com/cli/cmd/pulseczar@latest`
+- Go 1.26 or newer: `go install github.com/pulseczar-com/cli/cmd/pulseczar@latest`
 - Any system, including Windows: download the archive for the system from [GitHub Releases](https://github.com/pulseczar-com/cli/releases) and put `pulseczar` (`pulseczar.exe` on Windows) on `PATH`. Windows gets a zip.
 
 After a manual download on macOS, run `xattr -d com.apple.quarantine pulseczar` if macOS blocks the program.

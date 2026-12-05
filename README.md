@@ -30,7 +30,7 @@ brew install pulseczar-com/tap/pulseczar
 curl -fsSL https://pulseczar.com/install.sh | sh
 ```
 
-**Go** (1.24 or newer):
+**Go** (1.26 or newer):
 
 ```sh
 go install github.com/pulseczar-com/cli/cmd/pulseczar@latest
