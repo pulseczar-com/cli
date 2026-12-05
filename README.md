@@ -60,6 +60,10 @@ The command then saves a token to `~/.config/pulseczar/config.json` (mode 0600).
 | `PULSECZAR_TOKEN` | Use this token instead of the saved one (for CI and scripts). |
 | `PULSECZAR_URL` | Use another PulseCzar server, such as a local one. It must be `https://`; `http://` works only for localhost. |
 
+## Use with an AI agent
+
+Tell your AI agent: read `https://raw.githubusercontent.com/pulseczar-com/cli/main/SKILL.md` and follow it. The agent installs the CLI, then asks you to approve the sign-in. The steps are in [SKILL.md](SKILL.md).
+
 ## Use in CI
 
 1. Sign in once on your computer with `pulseczar auth login`. Choose **Read only** unless the job changes monitors.
@@ -105,7 +109,7 @@ Claude Code, in `~/.claude/settings.json` (or append the output to an existing s
 { "statusLine": { "type": "command", "command": "pulseczar status --line", "refreshInterval": 30 } }
 ```
 
-herdr, in `~/.config/herdr/config.toml`:
+Herdr (terminal), in `~/.config/herdr/config.toml`:
 
 ```toml
 [ui]
