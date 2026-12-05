@@ -103,6 +103,9 @@ func (a *app) newMonitorsListCommand() *cobra.Command {
 			if status != "" && !slices.Contains(monitorStatuses, status) {
 				return usageError("--status must be one of up, down, stale, paused, new; got %q", status)
 			}
+			if status != "" && a.asJSON {
+				return usageError("--status filters the text output, so it cannot be used with --json; filter with jq")
+			}
 
 			client, err := a.signedInClient()
 			if err != nil {

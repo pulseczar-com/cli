@@ -92,6 +92,7 @@ A token expires after 90 days without use.
 - Changes need a **Read and write** sign-in.
 - Heartbeat names are not unique. List first; a second create makes a second monitor.
 - To read a heartbeat's ping URL in a script, run `pulseczar monitors show <monitor> --json | jq -r .ping_url`.
+- `monitors --status` cannot be used with `--json`. To filter the JSON, use jq, such as `pulseczar monitors list --json | jq '.monitors[] | select(.status == "down")'`. A new monitor has `is_new` set.
 - `pulseczar <command> --help` shows every flag, with examples.
 
 ## Status bar

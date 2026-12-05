@@ -66,6 +66,17 @@ func TestMonitorsListRejectsAnUnknownStatus(t *testing.T) {
 	}
 }
 
+func TestMonitorsListRejectsStatusWithJSON(t *testing.T) {
+	czar := newFakeCzar(t, nil)
+
+	run := runCLI(t, czar, options{}, "monitors", "list", "--status", "down", "--json")
+
+	assertUsageError(t, run, "--status filters the text output, so it cannot be used with --json; filter with jq")
+	if len(czar.requests) != 0 {
+		t.Errorf("a usage error must not call the server")
+	}
+}
+
 func TestIncidentsListSendsItsFiltersAsQueryParameters(t *testing.T) {
 	czar := newFakeCzar(t, map[string][]reply{"GET /api/v1/incidents": ok("incidents")})
 
