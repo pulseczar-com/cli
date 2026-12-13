@@ -143,6 +143,8 @@ Errors go to stderr as `error:` and `code:` lines. On a terminal they show as a 
 
 ## Develop
 
+Before you open a pull request, read [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ```sh
 go test ./...                      # runs against a fake server; nothing calls production
 go test ./internal/cli -update     # rewrite the golden files after a change you meant to make
