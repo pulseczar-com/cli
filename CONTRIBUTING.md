@@ -21,9 +21,6 @@ The CLI is a product with a set design. Reviews hold every pull request to a str
 
 ## Run the tests
 
-```sh
-go test ./...                      # runs against a fake server; nothing calls production
-go test ./internal/cli -update     # rewrite the golden files after a change you meant to make
-```
+The test commands are in the "Develop" section of the [README](README.md).
 
-A golden file change is an output change: it needs agreement in the issue (rule 3).
+The command `go test ./internal/cli -update` rewrites the golden files. A golden file change is an output change: it needs agreement in the issue (rule 3).
