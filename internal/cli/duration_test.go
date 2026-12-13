@@ -20,6 +20,8 @@ func TestParseSeconds(t *testing.T) {
 		{"-5m", 0, false},
 		{"1.5h", 0, false},
 		{"five minutes", 0, false},
+		// Too many days to count in seconds: refused, never wrapped into a small number.
+		{"999999999999999999d", 0, false},
 	}
 
 	for _, tc := range cases {

@@ -1,6 +1,10 @@
 package cli
 
 import (
+	"net/url"
+	"strings"
+	"unicode/utf8"
+
 	"github.com/pulseczar-com/cli/internal/api"
 	"github.com/spf13/cobra"
 )
@@ -148,6 +152,167 @@ func buildHeartbeatBody(args []string, flags createFlags) (api.MonitorCreate, er
 	}
 
 	return body, nil
+}
+
+// lengthRange is the lengths the API accepts for one setting, in seconds, and how errors write them.
+type lengthRange struct {
+	low, high int
+	text      string
+}
+
+var (
+	everyRange = lengthRange{60, 86400, "60s to 1d"}
+	graceRange = lengthRange{0, 432000, "0s to 5d"}
+)
+
+// maxNameLength is the API's limit on a monitor name, in characters.
+const maxNameLength = 255
+
+func (a *app) newMonitorsUpdateCommand() *cobra.Command {
+	var flags updateFlags
+
+	update := &cobra.Command{
+		Use:   "update <monitor>",
+		Short: "Change a monitor's name, interval, grace or address",
+		Long: `Change a monitor's name, interval, grace or address. Give only what changes;
+the monitor keeps every other setting, its history and, for a heartbeat, its ping
+address. <monitor> is its id, its name, or the start of its name.
+
+This needs a sign-in that can read and write.
+
+  --every   60s to 1d
+  --grace   heartbeat monitors only, 0s to 5d
+  --url     http monitors only: an http:// or https:// address
+
+A length is a number with s, m, h or d: 90s, 5m, 2h, 1d.
+
+For a heartbeat, an interval or a grace shorter than the job's real schedule
+opens false incidents. A grace you set is kept when the interval changes; only a
+grace you never set follows the interval.`,
+		Example: `  pulseczar monitors update "Nightly backup" --every 1m
+  pulseczar monitors update "Nightly backup" --grace 10m
+  pulseczar monitors update checkout --url https://example.com/health --name Checkout`,
+		Args:              monitorArgs(0),
+		ValidArgsFunction: a.completeMonitorNames,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			changes, err := readUpdateFlags(cmd, flags)
+			if err != nil {
+				return err
+			}
+
+			client, id, err := a.signedInMonitor(args[0])
+			if err != nil {
+				return err
+			}
+
+			before, _, err := client.GetMonitor(id)
+			if err != nil {
+				return fail(err)
+			}
+
+			body, err := updateBody(before.Type, changes)
+			if err != nil {
+				return err
+			}
+
+			after, raw, err := client.UpdateMonitor(id, body)
+			if err != nil {
+				return fail(err)
+			}
+
+			a.print(raw, monitorView(after), func(t terminal) string { return t.updatedScreen(before, after, client.BaseURL) })
+
+			return nil
+		},
+	}
+	update.Flags().StringVar(&flags.name, "name", "", "the monitor's new name")
+	update.Flags().StringVar(&flags.every, "every", "", "how often to check, or how often the job pings: 60s to 1d")
+	update.Flags().StringVar(&flags.grace, "grace", "", "heartbeat only: how late a ping may be, 0s to 5d")
+	update.Flags().StringVar(&flags.url, "url", "", "http only: the address to check")
+
+	return update
+}
+
+// updateFlags are the flags of `monitors update`.
+type updateFlags struct {
+	name  string
+	every string
+	grace string
+	url   string
+}
+
+// readUpdateFlags checks every flag given and returns the changes, with the type
+// left for updateBody to fill in. It needs no server, so it runs before any request.
+func readUpdateFlags(cmd *cobra.Command, flags updateFlags) (api.MonitorUpdate, error) {
+	var changes api.MonitorUpdate
+	given := cmd.Flags().Changed
+
+	if !given("name") && !given("every") && !given("grace") && !given("url") {
+		return changes, usageError("give at least one of --name, --every, --grace, --url")
+	}
+
+	if given("name") {
+		if strings.TrimSpace(flags.name) == "" {
+			return changes, usageError("--name must not be empty")
+		}
+		if length := utf8.RuneCountInString(flags.name); length > maxNameLength {
+			return changes, usageError("--name must be at most %d characters; got %d", maxNameLength, length)
+		}
+		changes.Name = &flags.name
+	}
+
+	if given("every") {
+		seconds, err := secondsWithin("--every", flags.every, everyRange)
+		if err != nil {
+			return changes, err
+		}
+		changes.IntervalSeconds = &seconds
+	}
+
+	if given("grace") {
+		seconds, err := secondsWithin("--grace", flags.grace, graceRange)
+		if err != nil {
+			return changes, err
+		}
+		changes.GraceSeconds = &seconds
+	}
+
+	if given("url") {
+		address, err := url.Parse(flags.url)
+		if err != nil || (address.Scheme != "http" && address.Scheme != "https") || address.Hostname() == "" {
+			return changes, usageError("--url must be an http:// or https:// address with a host; got %q", flags.url)
+		}
+		changes.URL = &flags.url
+	}
+
+	return changes, nil
+}
+
+// secondsWithin reads a length and refuses one outside the range.
+func secondsWithin(flag, text string, allowed lengthRange) (int, error) {
+	seconds, err := parseSeconds(text)
+	if err != nil {
+		return 0, usageError("%s: %s", flag, err)
+	}
+	if seconds < allowed.low || seconds > allowed.high {
+		return 0, usageError("%s must be from %s; got %q", flag, allowed.text, text)
+	}
+
+	return seconds, nil
+}
+
+// updateBody adds the stored type, which the server requires, and refuses a flag
+// that belongs to the other type of monitor.
+func updateBody(monitorType string, changes api.MonitorUpdate) (api.MonitorUpdate, error) {
+	if changes.GraceSeconds != nil && monitorType != "heartbeat" {
+		return changes, usageError("--grace is for heartbeat monitors only")
+	}
+	if changes.URL != nil && monitorType != "http" {
+		return changes, usageError("--url is for http monitors only")
+	}
+	changes.Type = monitorType
+
+	return changes, nil
 }
 
 func (a *app) newMonitorsPauseCommand() *cobra.Command {

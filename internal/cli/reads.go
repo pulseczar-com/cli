@@ -79,6 +79,7 @@ func (a *app) newMonitorsCommand() *cobra.Command {
 		list,
 		a.newMonitorsShowCommand(),
 		a.newMonitorsCreateCommand(),
+		a.newMonitorsUpdateCommand(),
 		a.newMonitorsPauseCommand(),
 		a.newMonitorsResumeCommand(),
 		a.newMonitorsSnoozeCommand(),

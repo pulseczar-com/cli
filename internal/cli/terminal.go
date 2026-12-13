@@ -312,6 +312,32 @@ func (t terminal) createdScreen(monitor api.MonitorDetail) string {
 	return out
 }
 
+// updatedScreen confirms a change, lists each setting that changed as "before -> after",
+// then shows the monitor as `monitors show` does.
+func (t terminal) updatedScreen(before, after api.MonitorDetail, webURL string) string {
+	done := t.style.Paint(render.Green, render.MarkDone)
+	out := fmt.Sprintf("%s Updated %s\n", done, after.Name)
+
+	settings := []struct{ label, from, to string }{
+		{"name", before.Name, after.Name},
+		{"url", textOrDash(before.URL), textOrDash(after.URL)},
+		{"interval", formatSeconds(before.IntervalSeconds), formatSeconds(after.IntervalSeconds)},
+		{"grace", graceText(before.GraceSeconds), graceText(after.GraceSeconds)},
+	}
+	changed := 0
+	for _, setting := range settings {
+		if setting.from != setting.to {
+			out += fmt.Sprintf("  %s: %s -> %s\n", setting.label, setting.from, setting.to)
+			changed++
+		}
+	}
+	if changed == 0 {
+		out += "  nothing changed\n"
+	}
+
+	return out + "\n" + t.monitorScreen(after, webURL)
+}
+
 func (t terminal) incidentListScreen(page api.IncidentList, filter api.IncidentFilter) string {
 	if len(page.Incidents) == 0 {
 		return "No incidents.\n"
