@@ -51,6 +51,7 @@ Add `--json` when you parse the output: it prints the API body unchanged. Piped 
 | `pulseczar monitors show <monitor>` | One monitor, with its recent incidents. A heartbeat's ping URL is `ping_url` in `--json`. |
 | `pulseczar monitors create <url> [--name <name>] [--every 5m]` | Add a website monitor. |
 | `pulseczar monitors create --heartbeat --name <name> --every 1d [--grace 1h]` | Add a cron job monitor. |
+| `pulseczar monitors update <monitor> [--name <name>] [--every 1m] [--grace 10m] [--url <url>]` | Change a name, interval, grace (heartbeat only) or address (website only). Everything else stays. |
 | `pulseczar monitors pause <monitor>` / `monitors resume <monitor>` | Stop a monitor, or start it again. |
 | `pulseczar monitors snooze <monitor> [1h\|24h\|next\|forever]` | Hold alerts. `monitors unsnooze <monitor>` turns them back on. |
 | `pulseczar incidents [--open] [--since 24h] [--monitor <monitor>] [--cursor <next_cursor>]` | Incidents, newest first, 25 to a page. |
@@ -63,7 +64,7 @@ Add `--json` when you parse the output: it prints the API body unchanged. Piped 
 ## 6. Rules
 
 - Never print, log or store the token. Run `pulseczar auth token` only when the user asks for a CI secret.
-- Ask the user before you pause, resume, snooze, unsnooze or create a monitor.
+- Ask the user before you pause, resume, snooze, unsnooze, create or update a monitor.
 - Changes need a Read and write sign-in. If a change fails with exit code 4, tell the user and stop.
 - Heartbeat names are not unique. Run `pulseczar monitors list` before `monitors create --heartbeat`; a second create makes a second monitor.
 - Exit codes: 0 ok, 1 error, 2 usage, 4 not signed in or not allowed. Errors go to stderr.
