@@ -180,8 +180,8 @@ address. <monitor> is its id, its name, or the start of its name.
 
 This needs a sign-in that can read and write.
 
-  --every   60s to 1d
-  --grace   heartbeat monitors only, 0s to 5d
+  --every   ` + everyRange.text + `
+  --grace   heartbeat monitors only, ` + graceRange.text + `
   --url     http monitors only: an http:// or https:// address
 
 A length is a number with s, m, h or d: 90s, 5m, 2h, 1d.
@@ -226,8 +226,8 @@ grace you never set follows the interval.`,
 		},
 	}
 	update.Flags().StringVar(&flags.name, "name", "", "the monitor's new name")
-	update.Flags().StringVar(&flags.every, "every", "", "how often to check, or how often the job pings: 60s to 1d")
-	update.Flags().StringVar(&flags.grace, "grace", "", "heartbeat only: how late a ping may be, 0s to 5d")
+	update.Flags().StringVar(&flags.every, "every", "", "how often to check, or how often the job pings: "+everyRange.text)
+	update.Flags().StringVar(&flags.grace, "grace", "", "heartbeat only: how late a ping may be, "+graceRange.text)
 	update.Flags().StringVar(&flags.url, "url", "", "http only: the address to check")
 
 	return update
@@ -252,11 +252,8 @@ func readUpdateFlags(cmd *cobra.Command, flags updateFlags) (api.MonitorUpdate, 
 	}
 
 	if given("name") {
-		if strings.TrimSpace(flags.name) == "" {
-			return changes, usageError("--name must not be empty")
-		}
-		if length := utf8.RuneCountInString(flags.name); length > maxNameLength {
-			return changes, usageError("--name must be at most %d characters; got %d", maxNameLength, length)
+		if err := checkName(flags.name); err != nil {
+			return changes, err
 		}
 		changes.Name = &flags.name
 	}
@@ -278,14 +275,36 @@ func readUpdateFlags(cmd *cobra.Command, flags updateFlags) (api.MonitorUpdate, 
 	}
 
 	if given("url") {
-		address, err := url.Parse(flags.url)
-		if err != nil || (address.Scheme != "http" && address.Scheme != "https") || address.Hostname() == "" {
+		if !isWebAddress(flags.url) {
 			return changes, usageError("--url must be an http:// or https:// address with a host; got %q", flags.url)
 		}
 		changes.URL = &flags.url
 	}
 
 	return changes, nil
+}
+
+// checkName refuses a name that is empty, only spaces, or longer than the API allows.
+func checkName(name string) error {
+	if strings.TrimSpace(name) == "" {
+		return usageError("--name must not be empty")
+	}
+	if length := utf8.RuneCountInString(name); length > maxNameLength {
+		return usageError("--name must be at most %d characters; got %d", maxNameLength, length)
+	}
+
+	return nil
+}
+
+// isWebAddress is true for an absolute http:// or https:// address with a host.
+func isWebAddress(text string) bool {
+	address, err := url.Parse(text)
+	if err != nil {
+		return false
+	}
+	webScheme := address.Scheme == "http" || address.Scheme == "https"
+
+	return webScheme && address.Hostname() != ""
 }
 
 // secondsWithin reads a length and refuses one outside the range.
