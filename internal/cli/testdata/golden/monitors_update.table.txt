@@ -1,0 +1,12 @@
+✓ Updated Nightly backup
+  interval: 1d -> 1h
+  grace: 1h -> 10m
+
+● Nightly backup  Up
+  Heartbeat · every 1h · grace 10m
+
+  Uptime 24h  -
+  Last heard  6 hours ago
+  Incidents   0 in total
+
+  On the web: https://czar.test/monitors/M5N7P9Q1R3S5

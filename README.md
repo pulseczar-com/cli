@@ -81,6 +81,7 @@ A token expires after 90 days without use.
 | `monitors show <monitor>` | One monitor, with its recent incidents. |
 | `monitors create <url> [--name <name>] [--every 5m]` | Add a website monitor. |
 | `monitors create --heartbeat --name <name> --every 1d [--grace 1h]` | Add a cron job monitor. It alerts when a ping is late. |
+| `monitors update <monitor> [--name <name>] [--every 1m] [--grace 10m] [--url <url>]` | Change a monitor's name, interval, grace (heartbeat only) or address (website only). It keeps everything else, its history and its ping URL. |
 | `monitors pause <monitor>` / `monitors resume <monitor>` | Stop a monitor, or start it again. |
 | `monitors snooze <monitor> [1h\|24h\|next\|forever]` | Hold alerts (1h if you give no length). The monitor keeps checking. |
 | `monitors unsnooze <monitor>` | Turn alerts back on. |

@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 )
 
@@ -15,7 +16,7 @@ func parseSeconds(text string) (int, error) {
 
 	unit, ok := durationUnits[text[len(text)-1]]
 	count, err := strconv.Atoi(text[:len(text)-1])
-	if !ok || err != nil || count < 0 {
+	if !ok || err != nil || count < 0 || count > math.MaxInt/unit {
 		return 0, fmt.Errorf("%q is not a length; use a number and s, m, h or d, such as 5m", text)
 	}
 

@@ -75,6 +75,22 @@ func (c *Client) CreateMonitor(body MonitorCreate) (MonitorDetail, []byte, error
 	return call[MonitorDetail](c, http.MethodPost, "monitors", nil, body)
 }
 
+// MonitorUpdate is the body of PATCH /monitors/{id}. A nil field is left out, and the
+// server keeps its stored value. Type must be the stored type; the server refuses a change.
+// There is no timeout field: the CLI has no flag for it, so an update never sends one.
+type MonitorUpdate struct {
+	Type            string  `json:"type"`
+	Name            *string `json:"name,omitempty"`
+	URL             *string `json:"url,omitempty"`
+	IntervalSeconds *int    `json:"interval_seconds,omitempty"`
+	GraceSeconds    *int    `json:"grace_seconds,omitempty"`
+}
+
+// UpdateMonitor changes some settings of a monitor and keeps the rest.
+func (c *Client) UpdateMonitor(id string, body MonitorUpdate) (MonitorDetail, []byte, error) {
+	return call[MonitorDetail](c, http.MethodPatch, "monitors/"+url.PathEscape(id), nil, body)
+}
+
 // SetPaused pauses or resumes a monitor. It sets the state and never toggles.
 func (c *Client) SetPaused(id string, paused bool) (MonitorDetail, []byte, error) {
 	return call[MonitorDetail](c, http.MethodPost, "monitors/"+url.PathEscape(id)+"/pause", nil,
